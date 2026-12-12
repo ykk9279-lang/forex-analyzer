@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Professional Entry Analysis — Order Flow & Chart Scan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased selection:bg-amber-500 selection:text-slate-950">
+
+  <!-- Toast Notification Banner -->
+  <div id="toastBanner" class="fixed top-4 right-4 z-50 hidden max-w-sm rounded-2xl border border-amber-500/40 bg-slate-900/95 px-4 py-3 text-xs text-slate-100 shadow-2xl backdrop-blur">
+    <div class="flex items-start justify-between gap-3">
+      <span id="toastText" class="leading-relaxed"></span>
+      <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white font-bold">✕</button>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 1: AUTH & SUBSCRIPTION GATEWAY (LOGIN / SIGN UP)     -->
+  <!-- ========================================================= -->
+  <div id="authView" class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+    <div class="w-full max-w-2xl rounded-3xl border border-slate-800 bg-slate-900/90 p-5 sm:p-8 shadow-2xl">
+      <!-- Brand Header -->
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4 mb-6">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300">
+            INSTITUTIONAL EXECUTION SUITE
+          </span>
+          <h1 class="mt-2 text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Professional Entry Analysis
+          </h1>
+          <p class="text-xs text-slate-400 mt-0.5">
+            Multi-Pair Structure, Order Flow Delta, Visual Chart Scanner & Precision Lot Engine
+          </p>
+        </div>
+        <button type="button" onclick="startQuickDemo()"
+          class="rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3.5 py-2 text-xs font-semibold text-emerald-300 hover:bg-emerald-500/25 transition">
+          Quick Demo
+        </button>
+      </div>
+
+      <!-- Auth Mode Switcher -->
+      <div class="grid grid-cols-2 gap-2 rounded-2xl bg-slate-950 p-1.5 border border-slate-800 mb-6">
+        <button type="button" id="tabLoginBtn" onclick="switchAuthMode('login')"
+          class="rounded-xl bg-amber-500 py-2.5 text-xs sm:text-sm font-bold text-slate-950 transition">
+          Login (Returning Trader)
+        </button>
+        <button type="button" id="tabSignupBtn" onclick="switchAuthMode('signup')"
+          class="rounded-xl py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition">
+          Sign Up (New Account)
+        </button>
+      </div>
+
+      <!-- Auth Form -->
+      <form id="authForm" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <div id="authModeSubtitle" class="rounded-2xl border border-slate-800 bg-slate-950/70 px-4 py-3 text-xs text-slate-300">
+          Welcome back! Enter your registered email & password to resume your desk.
+        </div>
+
+        <!-- Sign Up Extra Fields -->
+        <div id="signupFields" class="hidden grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="fullName" class="block text-xs text-slate-400 mb-1">Full Name</label>
+            <input id="fullName" type="text" placeholder="e.g. Ali Raza"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="referralCode" class="block text-xs text-slate-400 mb-1">Referral / Desk Code (Optional)</label>
+            <input id="referralCode" type="text" placeholder="e.g. PRO2026"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Email & Password -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="authEmail" class="block text-xs text-slate-400 mb-1">Email Address</label>
+            <input id="authEmail" type="email" required value="trader@prodesk.io" placeholder="trader@example.com"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="authPassword" class="block text-xs text-slate-400 mb-1">Password</label>
+            <input id="authPassword" type="password" required value="12345678" placeholder="Enter password"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3.5 py-2.5 text-sm text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Subscription Plan & Country Payment Box (Shown ONLY on Sign Up) -->
+        <div id="paymentSectionBox" class="hidden rounded-2xl border border-slate-800 bg-slate-950/90 p-4 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="text-xs font-bold text-white">1. Choose Subscription Plan</span>
+              <p class="text-[11px] text-slate-400">Select your plan first, then choose country & payment method</p>
+            </div>
+            <div class="text-right">
+              <span id="planPriceDisplay" class="text-sm sm:text-base font-extrabold text-amber-400">$9.90 / mo</span>
+              <p id="billingRegionHint" class="text-[10px] text-slate-400">Monthly selected • Instant activation</p>
+            </div>
+          </div>
+
+          <!-- Step 1: 3 Subscription Plans -->
+          <div id="subscriptionPlanBox" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <button type="button" data-plan="free" onclick="selectSubscriptionPlan('free')"
+              class="plan-option-btn text-left rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 p-3 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">1. Free</span>
+                <span class="text-[10px] font-bold text-emerald-400">2 Scans Limit</span>
+              </div>
+              <div data-plan-price="free" class="text-sm font-extrabold font-mono text-emerald-300 mt-1">$0.00 / free</div>
+              <p class="text-[10px] text-slate-400 mt-0.5">Includes 2 chart scan accesses</p>
+            </button>
+
+            <button type="button" data-plan="monthly" onclick="selectSubscriptionPlan('monthly')"
+              class="plan-option-btn text-left rounded-xl border border-amber-500 bg-amber-500/15 p-3 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">2. Monthly</span>
+                <span class="text-[10px] font-bold text-amber-300">Unlimited</span>
+              </div>
+              <div data-plan-price="monthly" class="text-sm font-extrabold font-mono text-amber-300 mt-1">$9.90 / mo</div>
+              <p class="text-[10px] text-slate-400 mt-0.5">Full scanner + order flow</p>
+            </button>
+
+            <button type="button" data-plan="yearly" onclick="selectSubscriptionPlan('yearly')"
+              class="plan-option-btn text-left rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 p-3 transition">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-white">3. Yearly</span>
+                <span class="text-[10px] font-bold text-sky-400">12 Months</span>
+              </div>
+              <div data-plan-price="yearly" class="text-sm font-extrabold font-mono text-white mt-1">$149.00 / yr</div>
+              <p class="text-[10px] text-slate-400 mt-0.5">Full annual access + VIP desk</p>
+            </button>
+          </div>
+
+          <!-- Step 2: Country & Payment Method -->
+          <div id="paymentDetailsSubBox" class="space-y-3 pt-2 border-t border-slate-800">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="countrySelect" class="block text-xs text-slate-400 mb-1">2. Country / Billing Region</label>
+                <select id="countrySelect" onchange="updateCountryPaymentMethods()"
+                  class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white">
+                  <option value="PK" selected>Pakistan</option>
+                  <option value="AE">UAE</option>
+                  <option value="US">United States</option>
+                  <option value="GB">United Kingdom</option>
+                  <option value="SA">Saudi Arabia</option>
+                </select>
+              </div>
+              <div>
+                <label for="paymentMethodSelect" class="block text-xs text-slate-400 mb-1">3. Payment System</label>
+                <select id="paymentMethodSelect" onchange="handlePaymentMethodChange()"
+                  class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white"></select>
+              </div>
+            </div>
+
+            <!-- Dynamic Card Payment System Box -->
+            <div id="cardPaymentFields" class="hidden rounded-xl border border-sky-500/30 bg-slate-900/90 p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-sky-300">Card Payment System</span>
+                <span class="text-[10px] text-slate-400">Encrypted Entry</span>
+              </div>
+              <div>
+                <label for="cardNumberInput" class="block text-[11px] text-slate-400 mb-1">Card Number</label>
+                <input id="cardNumberInput" type="text" maxlength="19" placeholder="4532 •••• •••• 8891"
+                  class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label for="cardExpiryInput" class="block text-[11px] text-slate-400 mb-1">Expiry (MM/YY)</label>
+                  <input id="cardExpiryInput" type="text" maxlength="5" placeholder="08/29"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="cardCvcInput" class="block text-[11px] text-slate-400 mb-1">CVC / CVV</label>
+                  <input id="cardCvcInput" type="text" maxlength="4" placeholder="742"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-white focus:border-sky-400 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <!-- Dynamic Local / Wallet / Account Holder Box -->
+            <div id="localPaymentFields" class="hidden rounded-xl border border-emerald-500/30 bg-slate-900/90 p-3 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-emerald-300">Local Wallet / Transfer Details</span>
+                <span class="text-[10px] text-slate-400">Regional Option</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label for="localAccountInput" class="block text-[11px] text-slate-400 mb-1">Mobile / Wallet / Account ID</label>
+                  <input id="localAccountInput" type="text" placeholder="03XX-XXXXXXX or IBAN"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs font-mono text-white focus:border-emerald-400 focus:outline-none" />
+                </div>
+                <div>
+                  <label for="localAccountHolderInput" class="block text-[11px] text-slate-400 mb-1">Account Holder Name</label>
+                  <input id="localAccountHolderInput" type="text" placeholder="e.g. Ali Raza"
+                    class="w-full rounded-lg bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white focus:border-emerald-400 focus:outline-none" />
+                </div>
+              </div>
+            </div>
+
+            <div id="paymentSummaryNote" class="text-[11px] text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl px-3 py-2">
+              Selected: Monthly ($9.90 / mo) • Click Pay Now or submit to activate.
+            </div>
+
+            <!-- Pay Now Action Box -->
+            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-1">
+              <button type="button" id="payNowBtn" onclick="processPayNow()"
+                class="flex-1 min-w-[160px] rounded-xl bg-emerald-500 hover:bg-emerald-400 py-2.5 px-4 text-xs sm:text-sm font-extrabold text-slate-950 shadow-md shadow-emerald-500/20 transition">
+                Pay Now (<span id="payNowAmountText">$9.90</span>)
+              </button>
+              <span id="paymentStatusBadge" class="rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-[11px] font-semibold text-slate-300">
+                Status: Pending Payment
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" id="authSubmitBtn"
+          class="w-full rounded-2xl bg-amber-500 hover:bg-amber-400 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 transition">
+          Login & Continue →
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- VIEW 2: MAIN WORKSPACE (4 SECTIONS)                       -->
+  <!-- ========================================================= -->
+  <div id="appView" class="hidden max-w-5xl mx-auto p-3 sm:p-6 pb-16 space-y-5">
+
+    <!-- Top Professional Header -->
+    <header class="rounded-3xl border border-slate-800 bg-slate-900/90 p-4 sm:p-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="inline-block h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Live Structure & Execution Desk</span>
+          </div>
+          <h1 class="text-lg sm:text-2xl font-extrabold text-white tracking-tight mt-0.5">
+            Professional Entry Analysis
+          </h1>
+          <p class="text-xs text-slate-400">
+            Institutional Liquidity, Order Flow Imbalance, Visual Chart Scanner & Risk Sizing
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="userBadge" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs font-semibold text-amber-300">
+            Trader • Monthly
+          </span>
+          <span id="planTierBadge" class="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-1.5 text-xs font-bold text-amber-300">
+            Plan: Monthly
+          </span>
+          <span id="scanCountBadge" class="rounded-xl border border-slate-700 bg-slate-950 px-3 py-1.5 text-xs text-slate-300">
+            Scans: <strong id="scanCountNum" class="text-white">0</strong>
+          </span>
+          <button type="button" onclick="toggleAdminGateModal()"
+            class="rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3 py-1.5 text-xs font-semibold text-amber-300 transition">
+            Admin Mode
+          </button>
+          <button type="button" onclick="logoutUser()"
+            class="rounded-xl border border-rose-500/40 bg-rose-500/10 hover:bg-rose-500/20 px-3 py-1.5 text-xs font-semibold text-rose-300 transition">
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <!-- Prototype Admin Passcode Gate & Control Drawer -->
+      <div id="adminPanelBox" class="hidden mt-4 rounded-2xl border border-amber-500/40 bg-slate-950/95 p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+          <div>
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-amber-400">Prototype Control Room</span>
+            <h2 class="text-sm sm:text-base font-bold text-white">Admin Access & Plan Simulation Panel</h2>
+          </div>
+          <button type="button" onclick="closeAdminPanel()"
+            class="rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 px-3 py-1.5 text-xs font-semibold text-slate-300">
+            Hide Admin Panel
+          </button>
+        </div>
+
+        <!-- Passcode Gate (shown until unlocked in session) -->
+        <div id="adminPasscodeGate" class="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+          <div class="flex-1">
+            <label for="adminPasscodeInput" class="block text-xs text-slate-400 mb-1">Admin Passcode (Prototype Demo: ADMIN2026)</label>
+            <input id="adminPasscodeInput" type="password" placeholder="Enter admin passcode"
+              class="w-full rounded-xl bg-slate-900 border border-slate-700 px-3.5 py-2 text-xs sm:text-sm font-mono text-white focus:border-amber-500 focus:outline-none" />
+          </div>
+          <button type="button" onclick="unlockAdminPanel()"
+            class="rounded-xl bg-amber-500 hover:bg-amber-400 px-4 py-2 text-xs sm:text-sm font-bold text-slate-950 transition">
+            Unlock Admin Controls
+          </button>
+        </div>
+
+        <!-- Unlocked Admin Controls -->
+        <div id="adminUnlockedControls" class="hidden space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-3 space-y-2">
+              <span class="text-[11px] font-semibold text-slate-400">1. Switch Active User Plan</span>
+              <div class="grid grid-cols-3 gap-1.5">
+                <button type="button" onclick="adminSetUserPlan('free')"
+                  class="rounded-lg border border-slate-700 bg-slate-950 hover:border-emerald-400 py-1.5 text-[11px] font-bold text-emerald-300">
+                  Free (2)
+                </button>
+                <button type="button" onclick="adminSetUserPlan('monthly')"
+                  class="rounded-lg border border-slate-700 bg-slate-950 hover:border-amber-400 py-1.5 text-[11px] font-bold text-amber-300">
+                  $9.90/mo
+                </button>
+                <button type="button" onclick="adminSetUserPlan('yearly')"
+                  class="rounded-lg border border-slate-700 bg-slate-950 hover:border-sky-400 py-1.5 text-[11px] font-bold text-sky-300">
+                  $149/yr
+                </button>
+              </div>
+              <p class="text-[10px] text-slate-400">Updates pair/TF locks & scan limits immediately.</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-3 space-y-2">
+              <span class="text-[11px] font-semibold text-slate-400">2. Scan Limit & Counter</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="adminResetScanCount()"
+                  class="flex-1 rounded-lg bg-emerald-500/20 border border-emerald-500/40 hover:bg-emerald-500/30 py-1.5 text-xs font-bold text-emerald-300">
+                  Reset Scans to 0
+                </button>
+                <button type="button" onclick="adminSetCustomScanLimit(5)"
+                  class="rounded-lg border border-slate-700 bg-slate-950 hover:border-slate-500 px-2.5 py-1.5 text-xs font-semibold text-slate-200">
+                  Cap: 5
+                </button>
+              </div>
+              <p id="adminScanStateText" class="text-[10px] font-mono text-slate-400">Current usage: 0</p>
+            </div>
+
+            <div class="rounded-xl border border-slate-800 bg-slate-900 p-3 space-y-2">
+              <span class="text-[11px] font-semibold text-slate-400">3. Payment Verification State</span>
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="adminSetPaymentVerified(true)"
+                  class="flex-1 rounded-lg bg-sky-500/20 border border-sky-500/40 hover:bg-sky-500/30 py-1.5 text-xs font-bold text-sky-300">
+                  Mark Paid
+                </button>
+                <button type="button" onclick="adminSetPaymentVerified(false)"
+                  class="flex-1 rounded-lg border border-slate-700 bg-slate-950 hover:border-rose-400 py-1.5 text-xs font-semibold text-rose-300">
+                  Mark Pending
+                </button>
+              </div>
+              <p id="adminPaymentStateText" class="text-[10px] font-mono text-slate-400">Sign-Up pay flag: Pending</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/70 px-3 py-2 text-[11px] text-slate-400">
+            <span>Prototype simulation mode: Use server-side role verification and webhook checks in production.</span>
+            <button type="button" onclick="lockAdminSession()" class="text-rose-400 hover:underline font-semibold">Lock Admin</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Plan Access Notice Banner -->
+      <div id="planAccessBanner" class="mt-3 rounded-2xl border border-slate-800 bg-slate-950/80 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span id="planAccessText" class="text-slate-300">Monthly Plan active: Core pairs, Order Flow, Chart Scan & Lot Calculator unlocked. Yearly VIP tools locked.</span>
+        <button type="button" onclick="logoutUser()" class="text-amber-300 hover:underline font-semibold">Switch / Upgrade Plan</button>
+      </div>
+
+      <!-- 4-Section Step Navigation -->
+      <nav class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-4 pt-4 border-t border-slate-800">
+        <button type="button" id="navBtn1" onclick="showSection(1)"
+          class="rounded-2xl bg-amber-500 text-slate-950 font-bold px-3 py-2.5 text-xs sm:text-sm transition">
+          1. Chart & Pair
+        </button>
+        <button type="button" id="navBtn2" onclick="showSection(2)"
+          class="rounded-2xl bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-700 font-semibold px-3 py-2.5 text-xs sm:text-sm transition">
+          2. Order Flow
+        </button>
+        <button type="button" id="navBtn3" onclick="showSection(3)"
+          class="rounded-2xl bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-700 font-semibold px-3 py-2.5 text-xs sm:text-sm transition">
+          3. Chart Scan
+        </button>
+        <button type="button" id="navBtn4" onclick="showSection(4)"
+          class="rounded-2xl bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-700 font-semibold px-3 py-2.5 text-xs sm:text-sm transition">
+          4. Lot & Log
+        </button>
+      </nav>
+    </header>
+
+    <!-- ======================================================= -->
+    <!-- SECTION 1: CHART & PAIR SELECTION                       -->
+    <!-- ======================================================= -->
+    <section id="section1" class="rounded-3xl border border-slate-800 bg-slate-900/90 p-4 sm:p-6 space-y-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">1. Market Structure & Live Price Feed</h2>
+          <p class="text-xs text-slate-400">Select instrument & timeframe to synchronize Order Flow, Scanner & Lot Calculator.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="pairSelect" onchange="handleMainPairChange()"
+            class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm font-semibold text-amber-300">
+            <option value="XAUUSD" selected>XAU/USD (Gold)</option>
+            <option value="EURUSD">EUR/USD</option>
+            <option value="GBPUSD">GBP/USD</option>
+            <option value="USDJPY">USD/JPY</option>
+            <option value="GBPJPY" data-min-plan="yearly">GBP/JPY (Yearly VIP)</option>
+            <option value="NAS100" data-min-plan="monthly">NAS100 (Monthly+)</option>
+            <option value="US30" data-min-plan="yearly">US30 (Yearly VIP)</option>
+            <option value="BTCUSD" data-min-plan="yearly">BTC/USD (Yearly VIP)</option>
+          </select>
+
+          <select id="tfSelect" onchange="updateChartPreview()"
+            class="rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-xs sm:text-sm text-white">
+            <option value="M5">M5</option>
+            <option value="M15" selected>M15</option>
+            <option value="H1" data-min-plan="monthly">H1 (Monthly+)</option>
+            <option value="H4" data-min-plan="yearly">H4 (Yearly VIP)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Key Metrics Strip -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
+          <span class="text-[11px] text-slate-400">Live Spot Price</span>
+          <div id="livePriceVal" class="text-base sm:text-lg font-extrabold font-mono text-white mt-0.5">2648.50</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
+          <span class="text-[11px] text-slate-400">Session Bias</span>
+          <div id="sessionBiasVal" class="text-sm sm:text-base font-bold text-emerald-400 mt-0.5">Bullish BOS</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
+          <span class="text-[11px] text-slate-400">Key Liquidity Pool</span>
+          <div id="liquidityPoolVal" class="text-sm sm:text-base font-mono font-bold text-amber-300 mt-0.5">2654.00</div>
+        </div>
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-3">
+          <span class="text-[11px] text-slate-400">ATR Volatility</span>
+          <div id="atrVal" class="text-sm sm:text-base font-mono font-bold text-sky-300 mt-0.5">42.5 Pips</div>
+        </div>
+      </div>
+
+      <!-- SVG Live Structure Chart -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-950 p-3 overflow-hidden">
+        <svg id="liveChartSvg" viewBox="0 0 720 240" class="w-full h-52 sm:h-60 rounded-xl"></svg>
+      </div>
+
+      <div class="flex justify-end">
+        <button type="button" onclick="showSection(2)"
+          class="rounded-2xl bg-amber-500 hover:bg-amber-400 px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-950 transition">
+          Next: Order Flow Analysis →
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SECTION 2: ORDER FLOW & DELTA FOOTPRINT                 -->
+    <!-- ======================================================= -->
+    <section id="section2" class="hidden rounded-3xl border border-slate-800 bg-slate-900/90 p-4 sm:p-6 space-y-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">2. Institutional Order Flow & Delta</h2>
+          <p class="text-xs text-slate-400">Analyze aggressive market buyers vs sellers at key institutional zones.</p>
+        </div>
+        <button type="button" onclick="refreshOrderFlow()"
+          class="rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3.5 py-2 text-xs font-semibold text-amber-300 transition">
+          Refresh Delta Feed
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4">
+          <span class="text-xs text-slate-400">Cumulative Delta</span>
+          <div id="cumDeltaVal" class="text-xl font-extrabold font-mono text-emerald-400 mt-1">+1,840 Lots</div>
+          <p class="text-[11px] text-slate-500 mt-1">Net aggressive buying pressure</p>
+        </div>
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4">
+          <span class="text-xs text-slate-400">Bid / Ask Imbalance</span>
+          <div id="imbalanceVal" class="text-xl font-extrabold font-mono text-amber-300 mt-1">68% Ask Lift</div>
+          <p class="text-[11px] text-slate-500 mt-1">Strong absorption below VWAP</p>
+        </div>
+        <div class="rounded-2xl bg-slate-950 border border-slate-800 p-4">
+          <span class="text-xs text-slate-400">Order Flow Verdict</span>
+          <div id="ofVerdictVal" class="text-lg font-extrabold text-emerald-400 mt-1">Valid Buy Setup</div>
+          <p class="text-[11px] text-slate-500 mt-1">Aligned with H1 institutional demand</p>
+        </div>
+      </div>
+
+      <!-- Footprint Ladder Table -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-950 overflow-x-auto">
+        <table class="w-full text-left text-xs">
+          <thead class="border-b border-slate-800 text-slate-400 bg-slate-900/60">
+            <tr>
+              <th class="px-4 py-2.5">Price Level</th>
+              <th class="px-4 py-2.5 text-rose-300">Bid Vol (Sell)</th>
+              <th class="px-4 py-2.5 text-emerald-300">Ask Vol (Buy)</th>
+              <th class="px-4 py-2.5">Delta</th>
+              <th class="px-4 py-2.5">Activity</th>
+            </tr>
+          </thead>
+          <tbody id="footprintRows" class="divide-y divide-slate-800/70 font-mono"></tbody>
+        </table>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" onclick="showSection(1)"
+          class="rounded-2xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-200">
+          ← Back
+        </button>
+        <button type="button" onclick="showSection(3)"
+          class="rounded-2xl bg-amber-500 hover:bg-amber-400 px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-950">
+          Next: Chart Scan →
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SECTION 3: CHART SCAN (UPLOAD / CAMERA / WHITE CHART)   -->
+    <!-- ======================================================= -->
+    <section id="section3" class="hidden rounded-3xl border border-slate-800 bg-slate-900/90 p-4 sm:p-6 space-y-4 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">3. Practical Chart Scanner & Entry Visualizer</h2>
+          <p class="text-xs text-slate-400">Upload screenshot, capture live camera photo, or scan current market structure.</p>
+        </div>
+        <button type="button" onclick="reloadChartScanner()"
+          class="rounded-xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-3 py-2 text-xs font-semibold text-slate-200 transition">
+          Reload Scanner
+        </button>
+      </div>
+
+      <!-- Scan Source & Mode Controls -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <div>
+          <label for="scanModeSelect" class="block text-xs text-slate-400 mb-1">Scan Strategy Mode</label>
+          <select id="scanModeSelect"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs sm:text-sm text-white">
+            <option value="smc" selected>SMC Liquidity Sweep + OB</option>
+            <option value="orderflow">Order Flow Delta + VWAP</option>
+            <option value="breakout">Session Breakout & Retest</option>
+            <option value="strict">Strict Confluence (No-Trade Filter)</option>
+          </select>
+        </div>
+
+        <div class="flex flex-col justify-end">
+          <input id="galleryFileInput" type="file" accept="image/*" class="hidden" onchange="handleChartImageUpload(event)" />
+          <input id="fallbackCameraInput" type="file" accept="image/*" capture="environment" class="hidden" onchange="handleChartImageUpload(event)" />
+          <button type="button" onclick="document.getElementById('galleryFileInput').click()"
+            class="w-full rounded-xl border border-sky-500/40 bg-sky-500/15 hover:bg-sky-500/25 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-sky-300 transition">
+            Screenshot / Gallery
+          </button>
+        </div>
+
+        <div class="flex flex-col justify-end">
+          <button type="button" onclick="openLiveCamera()"
+            class="w-full rounded-xl border border-emerald-500/40 bg-emerald-500/15 hover:bg-emerald-500/25 px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-emerald-300 transition">
+            Camera Capture
+          </button>
+        </div>
+      </div>
+
+      <!-- Live In-App Camera Container -->
+      <div id="cameraContainer" class="hidden rounded-2xl border border-emerald-500/40 bg-slate-950 p-3 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-emerald-300">Live Camera Active — Align Chart Screen</span>
+          <button type="button" onclick="closeLiveCamera()" class="text-xs text-slate-400 hover:text-white">Close</button>
+        </div>
+        <video id="cameraVideo" autoplay playsinline class="w-full max-h-64 rounded-xl bg-black object-cover"></video>
+        <div class="flex flex-wrap gap-2">
+          <button type="button" onclick="captureCameraPhoto()"
+            class="flex-1 rounded-xl bg-emerald-500 hover:bg-emerald-400 py-2.5 text-xs font-bold text-slate-950">
+            Capture Photo & Scan
+          </button>
+          <button type="button" onclick="flipCameraFacing()"
+            class="rounded-xl border border-slate-700 bg-slate-800 px-3.5 py-2.5 text-xs font-semibold text-slate-200">
+            Flip Camera
+          </button>
+        </div>
+      </div>
+
+      <!-- Uploaded / Captured Source Preview -->
+      <div id="uploadedSourceBox" class="hidden rounded-2xl border border-slate-800 bg-slate-950 p-3">
+        <div class="flex items-center justify-between mb-2">
+          <span id="uploadedSourceLabel" class="text-xs font-semibold text-sky-300">Source: Chart Screenshot</span>
+          <button type="button" onclick="clearUploadedSource()" class="text-xs text-rose-400 hover:underline">Remove Image</button>
+        </div>
+        <img id="uploadedPreviewImg" alt="Uploaded Chart" class="max-h-48 w-full object-contain rounded-xl border border-slate-800 bg-black" />
+      </div>
+
+      <!-- Primary Scan Trigger -->
+      <button type="button" onclick="runChartScan()"
+        class="w-full rounded-2xl bg-amber-500 hover:bg-amber-400 py-3 text-sm font-extrabold text-slate-950 shadow-lg shadow-amber-500/20 transition">
+        Scan Chart & Generate Practical Setup
+      </button>
+
+      <!-- Scan Result & White Realistic Chart Output -->
+      <div id="scanResultWrapper" class="space-y-3">
+        <div id="scanVerdictBanner" class="rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span id="scanStatusTag" class="text-xs font-extrabold uppercase tracking-wider text-emerald-300">VALID PRACTICAL SETUP</span>
+            <p id="scanSummaryText" class="text-xs text-slate-300 mt-0.5">Liquidity sweep confirmed below support with bullish order block rejection.</p>
+          </div>
+          <button type="button" onclick="applyScanToLotCalculator()"
+            class="rounded-xl bg-slate-900 border border-emerald-500/40 hover:bg-slate-800 px-3 py-2 text-xs font-semibold text-emerald-300">
+            Send Levels to Lot Calc →
+          </button>
+        </div>
+
+        <!-- White Realistic Candlestick Chart Image with Entry, SL, TP & Entry Reason Box -->
+        <div class="rounded-2xl border border-slate-300 bg-white p-2 sm:p-3 shadow-inner overflow-hidden">
+          <div id="whiteChartContainer" class="w-full"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" onclick="showSection(2)"
+          class="rounded-2xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-200">
+          ← Back
+        </button>
+        <button type="button" onclick="showSection(4)"
+          class="rounded-2xl bg-amber-500 hover:bg-amber-400 px-5 py-2.5 text-xs sm:text-sm font-bold text-slate-950">
+          Next: Smart Lot Calculator →
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- SECTION 4: SMART LOT CALCULATOR & TRADE LOG             -->
+    <!-- ======================================================= -->
+    <section id="section4" class="hidden rounded-3xl border border-slate-800 bg-slate-900/90 p-4 sm:p-6 space-y-5 shadow-xl">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">4. Smart Position & Lot Size Calculator</h2>
+          <p class="text-xs text-slate-400">Pair-accurate pip value, auto-synced Risk %, and Entry/SL price calculation.</p>
+        </div>
+        <button type="button" onclick="syncFromLastScan()"
+          class="rounded-xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-3.5 py-2 text-xs font-semibold text-amber-300 transition">
+          Sync from Chart Scan
+        </button>
+      </div>
+
+      <!-- Calculator Inputs Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <!-- Pair Selector (Synced with Section 1) -->
+        <div>
+          <label for="lotPairSelect" class="block text-xs text-slate-400 mb-1">Trading Pair</label>
+          <select id="lotPairSelect" onchange="handleLotPairChange()"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2.5 text-xs sm:text-sm font-semibold text-amber-300">
+            <option value="XAUUSD" selected>XAU/USD (Gold)</option>
+            <option value="EURUSD">EUR/USD</option>
+            <option value="GBPUSD">GBP/USD</option>
+            <option value="USDJPY">USD/JPY</option>
+            <option value="GBPJPY" data-min-plan="yearly">GBP/JPY (Yearly VIP)</option>
+            <option value="NAS100" data-min-plan="monthly">NAS100 (Monthly+)</option>
+            <option value="US30" data-min-plan="yearly">US30 (Yearly VIP)</option>
+            <option value="BTCUSD" data-min-plan="yearly">BTC/USD (Yearly VIP)</option>
+          </select>
+        </div>
+
+        <!-- Account Balance -->
+        <div>
+          <label for="accountBalance" class="block text-xs text-slate-400 mb-1">Account Balance ($)</label>
+          <input id="accountBalance" type="number" min="10" step="10" value="10000" oninput="calcLotSize()"
+            class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono font-semibold text-white" />
+        </div>
+
+        <!-- Risk % (Top Selector + Auto-Synced Box Below) -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="riskPct" class="text-xs text-slate-400">Risk (%)</label>
+            <div class="flex items-center gap-1">
+              <button type="button" data-risk="0.5" onclick="setRiskPreset(0.5)" class="risk-preset-btn text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-amber-500 hover:text-slate-950">0.5%</button>
+              <button type="button" data-risk="1" onclick="setRiskPreset(1)" class="risk-preset-btn text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-semibold">1%</button>
+              <button type="button" data-risk="2" onclick="setRiskPreset(2)" class="risk-preset-btn text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-amber-500 hover:text-slate-950">2%</button>
+              <button type="button" data-risk="3" onclick="setRiskPreset(3)" class="risk-preset-btn text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-amber-500 hover:text-slate-950">3%</button>
+            </div>
+          </div>
+          <div class="space-y-1.5">
+            <select id="riskPresetSelect" onchange="handleRiskDropdownChange()"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white">
+              <option value="0.5">0.5% — Safe Conservative</option>
+              <option value="1" selected>1.0% — Standard Prop Risk</option>
+              <option value="2">2.0% — Moderate Growth</option>
+              <option value="3">3.0% — Aggressive Setup</option>
+              <option value="5">5.0% — High Conviction</option>
+              <option value="custom">Custom Risk %</option>
+            </select>
+            <input id="riskPct" type="number" min="0.1" max="100" step="0.1" value="1" oninput="handleRiskManualInput()"
+              class="w-full rounded-xl bg-slate-950 border border-amber-500/40 px-3 py-2 text-sm text-amber-300 font-bold font-mono" />
+          </div>
+        </div>
+
+        <!-- Stop Loss Mode & Value -->
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label for="slPipsInput" class="text-xs text-slate-400">Stop Loss</label>
+            <select id="slModeSelect" onchange="toggleSlMode()"
+              class="rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-slate-200 border border-slate-700">
+              <option value="pips" selected>By Pips/Pts</option>
+              <option value="prices">By Entry/SL</option>
+            </select>
+          </div>
+
+          <div id="slByPipsBox">
+            <input id="slPipsInput" type="number" min="1" step="0.5" value="35" oninput="calcLotSize()"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-3 py-2 text-sm font-mono font-semibold text-white" />
+            <p id="pipValueHint" class="text-[10px] text-slate-400 mt-1">1 Std Lot = $10.00 / pip</p>
+          </div>
+
+          <div id="slByPricesBox" class="hidden space-y-1.5">
+            <input id="entryPriceInput" type="number" step="any" value="2648.50" placeholder="Entry Price" oninput="calcLotSize()"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-white" />
+            <input id="stopPriceInput" type="number" step="any" value="2645.00" placeholder="Stop Loss Price" oninput="calcLotSize()"
+              class="w-full rounded-xl bg-slate-950 border border-slate-700 px-2.5 py-1.5 text-xs font-mono text-rose-300" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Lot Size Result Cards -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3.5">
+          <span class="text-[11px] font-semibold text-amber-300">Recommended Standard Lot</span>
+          <div id="stdLotResult" class="text-2xl font-extrabold font-mono text-white mt-1">0.29</div>
+          <span id="miniMicroHint" class="text-[10px] text-slate-300">2.90 Mini • 29.0 Micro</span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-950 p-3.5">
+          <span class="text-[11px] text-slate-400">Dollar Risk ($)</span>
+          <div id="dollarRiskResult" class="text-xl font-extrabold font-mono text-rose-400 mt-1">$100.00</div>
+          <span id="effectiveSlDisplay" class="text-[10px] text-slate-400">SL: 35.0 Pips</span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-950 p-3.5">
+          <span class="text-[11px] text-slate-400">Target Profit (1:2.5 RR)</span>
+          <div id="targetProfitResult" class="text-xl font-extrabold font-mono text-emerald-400 mt-1">+$250.00</div>
+          <span id="rrHint" class="text-[10px] text-slate-400">Projected Reward</span>
+        </div>
+
+        <div class="rounded-2xl border border-slate-800 bg-slate-950 p-3.5 flex flex-col justify-between">
+          <span class="text-[11px] text-slate-400">Execution Journal</span>
+          <button type="button" onclick="logCalculatedTrade()"
+            class="mt-2 w-full rounded-xl bg-emerald-500 hover:bg-emerald-400 py-2 text-xs font-bold text-slate-950 transition">
+            + Log Trade Plan
+          </button>
+        </div>
+      </div>
+
+      <!-- Execution Log Table -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-950 p-4 space-y-2">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-300">Saved Execution Plans</h3>
+          <button type="button" onclick="clearTradeLogs()" class="text-[11px] text-slate-400 hover:text-rose-400">Clear All</button>
+        </div>
+        <div id="tradeLogList" class="space-y-2 text-xs text-slate-300">
+          <p class="text-slate-500 text-xs">No logged trades yet. Click "+ Log Trade Plan" to save your setup.</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between pt-1">
+        <button type="button" onclick="showSection(3)"
+          class="rounded-2xl border border-slate-700 bg-slate-800 hover:bg-slate-700 px-4 py-2.5 text-xs font-semibold text-slate-200">
+          ← Back
+        </button>
+        <button type="button" onclick="showSection(1)"
+          class="rounded-2xl border border-amber-500/40 bg-amber-500/15 hover:bg-amber-500/25 px-4 py-2.5 text-xs font-semibold text-amber-300">
+          Return to Section 1
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    // =========================================================
+    // GLOBAL CONFIGURATION & STATE
+    // =========================================================
+    const PAIR_CONFIG = {
+      XAUUSD: { name: "XAU/USD", price: 2648.50, decimals: 2, pipSize: 0.1, pipValuePerLot: 10, defaultSl: 35, liq: 2654.00, atr: "42.5 Pips" },
+      EURUSD: { name: "EUR/USD", price: 1.0845, decimals: 4, pipSize: 0.0001, pipValuePerLot: 10, defaultSl: 20, liq: 1.0880, atr: "58.0 Pips" },
+      GBPUSD: { name: "GBP/USD", price: 1.2690, decimals: 4, pipSize: 0.0001, pipValuePerLot: 10, defaultSl: 25, liq: 1.2735, atr: "72.0 Pips" },
+      USDJPY: { name: "USD/JPY", price: 153.40, decimals: 2, pipSize: 0.01, pipValuePerLot: 6.52, defaultSl: 25, liq: 154.10, atr: "84.0 Pips" },
+      GBPJPY: { name: "GBP/JPY", price: 194.65, decimals: 2, pipSize: 0.01, pipValuePerLot: 6.47, defaultSl: 35, liq: 195.40, atr: "112.0 Pips" },
+      NAS100: { name: "NAS100", price: 20480.0, decimals: 1, pipSize: 1.0, pipValuePerLot: 1.0, defaultSl: 40, liq: 20545.0, atr: "145.0 Pts" },
+      US30:   { name: "US30", price: 42850.0, decimals: 1, pipSize: 1.0, pipValuePerLot: 1.0, defaultSl: 50, liq: 42960.0, atr: "210.0 Pts" },
+      BTCUSD: { name: "BTC/USD", price: 96420.0, decimals: 1, pipSize: 10.0, pipValuePerLot: 1.0, defaultSl: 60, liq: 97200.0, atr: "1,850 Pts" }
+    };
+
+    const SUBSCRIPTION_PLANS = {
+      free:    { label: "Free (2 Scans)", usd: 0.00,   cycleText: "/ free", scanLimit: 2, rank: 0 },
+      monthly: { label: "Monthly",        usd: 9.90,   cycleText: "/ mo",   scanLimit: null, rank: 1 },
+      yearly:  { label: "Yearly",         usd: 149.00, cycleText: "/ yr",   scanLimit: null, rank: 2 }
+    };
+
+    const COUNTRY_PAYMENTS = {
+      PK: { label: "Pakistan", methods: ["JazzCash Wallet", "EasyPaisa Wallet", "Local Bank / Debit Card", "Visa / Mastercard"] },
+      AE: { label: "UAE", methods: ["Apple Pay", "Visa / Mastercard", "Local UAE Bank Card"] },
+      US: { label: "United States", methods: ["Visa / Mastercard / Amex", "PayPal", "ACH Bank Transfer"] },
+      GB: { label: "United Kingdom", methods: ["Debit / Credit Card", "Apple Pay", "Faster Payments"] },
+      SA: { label: "Saudi Arabia", methods: ["Mada Card", "Apple Pay", "Visa / Mastercard"] }
+    };
+
+    let currentAuthMode = "login";
+    let selectedSubscriptionPlan = "monthly";
+    let activePlanKey = "monthly";
+    let activeScanLimit = null;
+    let scanCount = 0;
+    let isPaymentCompleted = false;
+    let isAdminUnlocked = false;
+    const PROTOTYPE_ADMIN_PASSCODE = "ADMIN2026";
+    let cameraStream = null;
+    let cameraFacingMode = "environment";
+    let uploadedImageDataUrl = null;
+    let uploadedImageSourceName = "Live Structure";
+    let lastScanSetup = {
+      pair: "XAUUSD",
+      direction: "BUY",
+      entry: 2648.50,
+      sl: 2645.00,
+      tp: 2657.25,
+      pips: 35,
+      reason: "Liquidity sweep below equal lows + bullish order block absorption."
+    };
+    let tradeLogs = [];
+
+    // =========================================================
+    // TOAST HELPER
+    // =========================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      const textEl = document.getElementById("toastText");
+      if (!banner || !textEl) return;
+      textEl.textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.add("hidden"), 3800);
+    }
+    function hideToast() {
+      document.getElementById("toastBanner")?.classList.add("hidden");
+    }
+
+    // =========================================================
+    // AUTH & SUBSCRIPTION FLOW
+    // =========================================================
+    function switchAuthMode(mode) {
+      currentAuthMode = mode === "signup" ? "signup" : "login";
+      const loginBtn = document.getElementById("tabLoginBtn");
+      const signupBtn = document.getElementById("tabSignupBtn");
+      const signupFields = document.getElementById("signupFields");
+      const paymentBox = document.getElementById("paymentSectionBox");
+      const subtitle = document.getElementById("authModeSubtitle");
+      const submitBtn = document.getElementById("authSubmitBtn");
+
+      if (currentAuthMode === "signup") {
+        loginBtn.className = "rounded-xl py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition";
+        signupBtn.className = "rounded-xl bg-amber-500 py-2.5 text-xs sm:text-sm font-bold text-slate-950 transition";
+        signupFields?.classList.remove("hidden");
+        signupFields?.classList.add("grid");
+        paymentBox?.classList.remove("hidden");
+        if (subtitle) subtitle.textContent = "Create your trader account: choose your plan first, then select country & payment system.";
+        if (submitBtn) submitBtn.textContent = "Create Account & Continue →";
+        selectSubscriptionPlan(selectedSubscriptionPlan);
+        updateCountryPaymentMethods();
+      } else {
+        signupBtn.className = "rounded-xl py-2.5 text-xs sm:text-sm font-semibold text-slate-400 hover:text-white transition";
+        loginBtn.className = "rounded-xl bg-amber-500 py-2.5 text-xs sm:text-sm font-bold text-slate-950 transition";
+        signupFields?.classList.add("hidden");
+        signupFields?.classList.remove("grid");
+        paymentBox?.classList.add("hidden");
+        if (subtitle) subtitle.textContent = "Welcome back! Enter your registered email & password to resume your desk.";
+        if (submitBtn) submitBtn.textContent = "Login & Continue →";
+      }
+    }
+
+    function selectSubscriptionPlan(planKey) {
+      if (!SUBSCRIPTION_PLANS[planKey]) return;
+      selectedSubscriptionPlan = planKey;
+      const plan = SUBSCRIPTION_PLANS[planKey];
+
+      document.querySelectorAll(".plan-option-btn").forEach((btn) => {
+        const isSelected = btn.getAttribute("data-plan") === planKey;
+        btn.className = isSelected
+          ? "plan-option-btn text-left rounded-xl border border-amber-500 bg-amber-500/15 p-3 transition"
+          : "plan-option-btn text-left rounded-xl border border-slate-800 bg-slate-900 hover:border-slate-700 p-3 transition";
+      });
+
+      const priceDisp = document.getElementById("planPriceDisplay");
+      const regionHint = document.getElementById("billingRegionHint");
+      const summaryNote = document.getElementById("paymentSummaryNote");
+      const detailsSubBox = document.getElementById("paymentDetailsSubBox");
+
+      const formattedPrice = `$${plan.usd.toFixed(2)} ${plan.cycleText}`;
+      if (priceDisp) priceDisp.textContent = formattedPrice;
+      if (regionHint) {
+        regionHint.textContent = planKey === "free"
+          ? "Free tier selected • 2 chart scan limit"
+          : `${plan.label} selected • ${formattedPrice}`;
+      }
+      if (detailsSubBox) {
+        if (planKey === "free") {
+          detailsSubBox.classList.add("opacity-60");
+        } else {
+          detailsSubBox.classList.remove("opacity-60");
+        }
+      }
+      if (summaryNote) {
+        summaryNote.textContent = planKey === "free"
+          ? "Free Plan selected ($0.00): Includes 2 chart scan accesses with starter pairs."
+          : `Selected: ${plan.label} (${formattedPrice}) • Click Pay Now or submit to activate.`;
+      }
+
+      const payNowAmt = document.getElementById("payNowAmountText");
+      if (payNowAmt) payNowAmt.textContent = `$${plan.usd.toFixed(2)}`;
+
+      resetPaymentVerificationStatus();
+    }
+
+    function resetPaymentVerificationStatus() {
+      isPaymentCompleted = false;
+      const badge = document.getElementById("paymentStatusBadge");
+      if (badge) {
+        if (selectedSubscriptionPlan === "free") {
+          badge.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-3 py-2 text-[11px] font-semibold text-emerald-300";
+          badge.textContent = "Status: Free ($0.00)";
+        } else {
+          badge.className = "rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-[11px] font-semibold text-slate-300";
+          badge.textContent = "Status: Pending Payment";
+        }
+      }
+      syncAdminStatusReadouts();
+    }
+
+    function processPayNow() {
+      const plan = SUBSCRIPTION_PLANS[selectedSubscriptionPlan] || SUBSCRIPTION_PLANS.monthly;
+      const method = document.getElementById("paymentMethodSelect")?.value || "Card";
+      const countryCode = document.getElementById("countrySelect")?.value || "PK";
+      const countryLabel = COUNTRY_PAYMENTS[countryCode]?.label || countryCode;
+
+      if (selectedSubscriptionPlan === "free") {
+        isPaymentCompleted = true;
+        const badge = document.getElementById("paymentStatusBadge");
+        if (badge) {
+          badge.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-[11px] font-bold text-emerald-300";
+          badge.textContent = "Status: Free Plan Ready ✓";
+        }
+        syncAdminStatusReadouts();
+        showToast("Free Plan ($0.00) ready with 2 chart scans.");
+        return;
+      }
+
+      const isCard = !document.getElementById("cardPaymentFields")?.classList.contains("hidden");
+      if (isCard) {
+        const cardNum = (document.getElementById("cardNumberInput")?.value || "").replace(/\s+/g, "");
+        const expiry = (document.getElementById("cardExpiryInput")?.value || "").trim();
+        const cvc = (document.getElementById("cardCvcInput")?.value || "").trim();
+        if (cardNum.length < 12 || !expiry || cvc.length < 3) {
+          showToast("Please enter valid Card Number, Expiry, and CVC before Pay Now.");
+          return;
+        }
+      } else {
+        const acct = (document.getElementById("localAccountInput")?.value || "").trim();
+        const holder = (document.getElementById("localAccountHolderInput")?.value || "").trim();
+        if (!acct || !holder) {
+          showToast("Please enter Local Wallet/Account ID and Account Holder Name.");
+          return;
+        }
+      }
+
+      isPaymentCompleted = true;
+      const badge = document.getElementById("paymentStatusBadge");
+      const summaryNote = document.getElementById("paymentSummaryNote");
+      if (badge) {
+        badge.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-[11px] font-bold text-emerald-300";
+        badge.textContent = `Status: Paid $${plan.usd.toFixed(2)} ✓`;
+      }
+      if (summaryNote) {
+        summaryNote.textContent = `Payment confirmed: $${plan.usd.toFixed(2)} (${plan.label}) via ${method} (${countryLabel}).`;
+      }
+      syncAdminStatusReadouts();
+      showToast(`Paid $${plan.usd.toFixed(2)} for ${plan.label} plan!`);
+    }
+
+    function handleAuthSubmit(event) {
+      event.preventDefault();
+      const email = (document.getElementById("authEmail")?.value || "").trim();
+      const password = (document.getElementById("authPassword")?.value || "").trim();
+      if (!email || !password) {
+        showToast("Error: Please enter both Email and Password to continue.");
+        return;
+      }
+
+      if (currentAuthMode === "signup") {
+        const fullName = (document.getElementById("fullName")?.value || "").trim();
+        if (!fullName) {
+          showToast("Error: Please enter your Full Name to continue.");
+          document.getElementById("fullName")?.focus();
+          return;
+        }
+
+        const planKey = selectedSubscriptionPlan;
+        const plan = SUBSCRIPTION_PLANS[planKey];
+        if (!plan) {
+          showToast("Error: Please select a Subscription Plan (Free, Monthly, or Yearly).");
+          return;
+        }
+
+        const countryCode = (document.getElementById("countrySelect")?.value || "").trim();
+        const method = (document.getElementById("paymentMethodSelect")?.value || "").trim();
+        if (!countryCode || !method) {
+          showToast("Error: Please select Country and Payment System.");
+          return;
+        }
+
+        if (planKey !== "free") {
+          const isCard = !document.getElementById("cardPaymentFields")?.classList.contains("hidden");
+          if (isCard) {
+            const cardNum = (document.getElementById("cardNumberInput")?.value || "").replace(/\s+/g, "");
+            const expiry = (document.getElementById("cardExpiryInput")?.value || "").trim();
+            const cvc = (document.getElementById("cardCvcInput")?.value || "").trim();
+            if (!cardNum || cardNum.length < 12) {
+              showToast("Error: Please enter a valid Card Number (at least 12 digits).");
+              document.getElementById("cardNumberInput")?.focus();
+              return;
+            }
+            if (!expiry) {
+              showToast("Error: Please enter Card Expiry (MM/YY).");
+              document.getElementById("cardExpiryInput")?.focus();
+              return;
+            }
+            if (!cvc || cvc.length < 3) {
+              showToast("Error: Please enter a valid CVC / CVV.");
+              document.getElementById("cardCvcInput")?.focus();
+              return;
+            }
+          } else {
+            const acct = (document.getElementById("localAccountInput")?.value || "").trim();
+            const holder = (document.getElementById("localAccountHolderInput")?.value || "").trim();
+            if (!acct) {
+              showToast("Error: Please enter Mobile / Wallet / Account ID.");
+              document.getElementById("localAccountInput")?.focus();
+              return;
+            }
+            if (!holder) {
+              showToast("Error: Please enter Account Holder Name.");
+              document.getElementById("localAccountHolderInput")?.focus();
+              return;
+            }
+          }
+
+          if (!isPaymentCompleted) {
+            showToast(`Error: Please click "Pay Now ($${plan.usd.toFixed(2)})" first before continuing.`);
+            return;
+          }
+        }
+
+        enterWorkspace(
+          `${fullName} • ${plan.label}`,
+          `Account created on ${plan.label} plan!`,
+          plan.scanLimit,
+          planKey
+        );
+      } else {
+        const namePart = email.split("@")[0] || "Trader";
+        enterWorkspace(
+          `${namePart} • Monthly`,
+          `Welcome back, ${namePart}!`,
+          null,
+          "monthly"
+        );
+      }
+    }
+
+    function updateCountryPaymentMethods() {
+      const countryCode = document.getElementById("countrySelect")?.value || "PK";
+      const methodSelect = document.getElementById("paymentMethodSelect");
+      if (!methodSelect) return;
+      const info = COUNTRY_PAYMENTS[countryCode] || COUNTRY_PAYMENTS.PK;
+      methodSelect.innerHTML = info.methods
+        .map((m) => `<option value="${m}">${m}</option>`)
+        .join("");
+      handlePaymentMethodChange();
+    }
+
+    function handlePaymentMethodChange() {
+      const method = (document.getElementById("paymentMethodSelect")?.value || "").toLowerCase();
+      const countryCode = document.getElementById("countrySelect")?.value || "PK";
+      const countryLabel = COUNTRY_PAYMENTS[countryCode]?.label || countryCode;
+
+      const cardBox = document.getElementById("cardPaymentFields");
+      const localBox = document.getElementById("localPaymentFields");
+      const holderInput = document.getElementById("localAccountHolderInput");
+
+      const isCard = method.includes("card") || method.includes("visa") || method.includes("mastercard") || method.includes("mada") || method.includes("amex");
+
+      if (isCard) {
+        cardBox?.classList.remove("hidden");
+        localBox?.classList.add("hidden");
+      } else {
+        cardBox?.classList.add("hidden");
+        localBox?.classList.remove("hidden");
+        if (holderInput && !holderInput.value.trim()) {
+          holderInput.placeholder = `Account Holder Name (${countryLabel})`;
+        }
+      }
+    }
+
+    function startQuickDemo() {
+      activeScanLimit = 2;
+      scanCount = 0;
+      enterWorkspace("Demo Trader • Free (2 Scans)", "Free demo session started (2 scans limit).", 2, "free");
+    }
+
+    function enterWorkspace(badgeLabel, welcomeMsg, planScanLimit = null, planKey = "monthly") {
+      activePlanKey = SUBSCRIPTION_PLANS[planKey] ? planKey : "monthly";
+      activeScanLimit = planScanLimit;
+      scanCount = 0;
+
+      const badge = document.getElementById("userBadge");
+      if (badge) badge.textContent = badgeLabel;
+
+      applyPlanLocksToWorkspace();
+      updateScanBadgeDisplay();
+      syncAdminStatusReadouts();
+
+      document.getElementById("authView")?.classList.add("hidden");
+      document.getElementById("appView")?.classList.remove("hidden");
+      showSection(1);
+      handleMainPairChange();
+      refreshOrderFlow();
+      runChartScan(true);
+      calcLotSize();
+      showToast(welcomeMsg);
+    }
+
+    function isPlanAllowed(requiredPlan) {
+      if (!requiredPlan) return true;
+      const currentRank = SUBSCRIPTION_PLANS[activePlanKey]?.rank ?? 0;
+      const reqRank = SUBSCRIPTION_PLANS[requiredPlan]?.rank ?? 0;
+      return currentRank >= reqRank;
+    }
+
+    function applyPlanLocksToWorkspace() {
+      const planObj = SUBSCRIPTION_PLANS[activePlanKey] || SUBSCRIPTION_PLANS.monthly;
+      const tierBadge = document.getElementById("planTierBadge");
+      const accessText = document.getElementById("planAccessText");
+
+      if (tierBadge) {
+        tierBadge.textContent = `Plan: ${planObj.label}`;
+      }
+
+      if (accessText) {
+        if (activePlanKey === "yearly") {
+          accessText.textContent = "Yearly VIP ($149/yr) active: All 4 sections, VIP pairs (GBPJPY, US30, BTCUSD), H4 structure & unlimited scans unlocked.";
+        } else if (activePlanKey === "monthly") {
+          accessText.textContent = "Monthly Plan ($9.90/mo) active: Core pairs, NAS100, H1, Order Flow, Chart Scan & Lot Calc unlocked. Yearly VIP items (GBPJPY, US30, BTCUSD, H4) locked.";
+        } else {
+          accessText.textContent = "Free Plan (2 Scans) active: Starter pairs (XAUUSD, EURUSD, GBPUSD, USDJPY), M5/M15 & 2 scans unlocked. Monthly/Yearly items locked.";
+        }
+      }
+
+      document.querySelectorAll("option[data-min-plan]").forEach((opt) => {
+        const minPlan = opt.getAttribute("data-min-plan");
+        opt.disabled = !isPlanAllowed(minPlan);
+      });
+    }
+
+    function logoutUser() {
+      closeLiveCamera();
+      document.getElementById("appView")?.classList.add("hidden");
+      document.getElementById("authView")?.classList.remove("hidden");
+      showToast("Logged out of trading desk.");
+    }
+
+    // =========================================================
+    // PROTOTYPE ADMIN PANEL (PASSCODE GATE & SIMULATION)
+    // =========================================================
+    function toggleAdminGateModal() {
+      const panel = document.getElementById("adminPanelBox");
+      if (!panel) return;
+      const willShow = panel.classList.contains("hidden");
+      panel.classList.toggle("hidden", !willShow);
+      syncAdminStatusReadouts();
+    }
+
+    function closeAdminPanel() {
+      document.getElementById("adminPanelBox")?.classList.add("hidden");
+    }
+
+    function unlockAdminPanel() {
+      const input = document.getElementById("adminPasscodeInput");
+      const entered = (input?.value || "").trim();
+      if (entered !== PROTOTYPE_ADMIN_PASSCODE) {
+        showToast("Invalid Admin Passcode. Use ADMIN2026 for prototype testing.");
+        input?.focus();
+        return;
+      }
+      isAdminUnlocked = true;
+      if (input) input.value = "";
+      document.getElementById("adminPasscodeGate")?.classList.add("hidden");
+      document.getElementById("adminUnlockedControls")?.classList.remove("hidden");
+      syncAdminStatusReadouts();
+      showToast("Prototype Admin Panel unlocked.");
+    }
+
+    function lockAdminSession() {
+      isAdminUnlocked = false;
+      document.getElementById("adminUnlockedControls")?.classList.add("hidden");
+      document.getElementById("adminPasscodeGate")?.classList.remove("hidden");
+      showToast("Admin session locked.");
+    }
+
+    function adminSetUserPlan(planKey) {
+      if (!isAdminUnlocked) {
+        showToast("Unlock Admin Panel first.");
+        return;
+      }
+      const plan = SUBSCRIPTION_PLANS[planKey];
+      if (!plan) return;
+
+      activePlanKey = planKey;
+      activeScanLimit = plan.scanLimit;
+      if (activeScanLimit !== null && scanCount > activeScanLimit) {
+        scanCount = activeScanLimit;
+      }
+
+      const userBadge = document.getElementById("userBadge");
+      if (userBadge) {
+        const baseName = (userBadge.textContent || "Trader").split("•")[0].trim();
+        userBadge.textContent = `${baseName} • ${plan.label}`;
+      }
+
+      applyPlanLocksToWorkspace();
+      updateScanBadgeDisplay();
+
+      const pairSelect = document.getElementById("pairSelect");
+      const tfSelect = document.getElementById("tfSelect");
+      if (pairSelect?.selectedOptions?.[0]?.disabled) {
+        pairSelect.value = "XAUUSD";
+      }
+      if (tfSelect?.selectedOptions?.[0]?.disabled) {
+        tfSelect.value = "M15";
+      }
+      handleMainPairChange();
+      updateChartPreview();
+      calcLotSize();
+      syncAdminStatusReadouts();
+      showToast(`Admin switched active plan to ${plan.label}.`);
+    }
+
+    function adminResetScanCount() {
+      if (!isAdminUnlocked) {
+        showToast("Unlock Admin Panel first.");
+        return;
+      }
+      scanCount = 0;
+      updateScanBadgeDisplay();
+      syncAdminStatusReadouts();
+      showToast("Admin reset scan count to 0.");
+    }
+
+    function adminSetCustomScanLimit(customLimit) {
+      if (!isAdminUnlocked) {
+        showToast("Unlock Admin Panel first.");
+        return;
+      }
+      activeScanLimit = Number(customLimit);
+      if (scanCount > activeScanLimit) {
+        scanCount = activeScanLimit;
+      }
+      updateScanBadgeDisplay();
+      syncAdminStatusReadouts();
+      showToast(`Admin updated scan limit to ${activeScanLimit}.`);
+    }
+
+    function adminSetPaymentVerified(verified) {
+      if (!isAdminUnlocked) {
+        showToast("Unlock Admin Panel first.");
+        return;
+      }
+      const plan = SUBSCRIPTION_PLANS[selectedSubscriptionPlan] || SUBSCRIPTION_PLANS.monthly;
+      isPaymentCompleted = Boolean(verified);
+      const badge = document.getElementById("paymentStatusBadge");
+      if (badge) {
+        if (isPaymentCompleted) {
+          badge.className = "rounded-xl border border-emerald-500/40 bg-emerald-500/15 px-3 py-2 text-[11px] font-bold text-emerald-300";
+          badge.textContent = `Status: Paid $${plan.usd.toFixed(2)} ✓`;
+        } else {
+          badge.className = "rounded-xl border border-slate-700 bg-slate-900 px-3 py-2 text-[11px] font-semibold text-slate-300";
+          badge.textContent = "Status: Pending Payment";
+        }
+      }
+      syncAdminStatusReadouts();
+      showToast(isPaymentCompleted ? "Payment marked as verified." : "Payment marked as pending.");
+    }
+
+    function updateScanBadgeDisplay() {
+      const countEl = document.getElementById("scanCountNum");
+      if (!countEl) return;
+      countEl.textContent = activeScanLimit !== null ? `${scanCount}/${activeScanLimit}` : `${scanCount}`;
+    }
+
+    function syncAdminStatusReadouts() {
+      const scanText = document.getElementById("adminScanStateText");
+      const payText = document.getElementById("adminPaymentStateText");
+      if (scanText) {
+        const limitLabel = activeScanLimit !== null ? `${activeScanLimit} max` : "Unlimited";
+        scanText.textContent = `Usage: ${scanCount} (${limitLabel})`;
+      }
+      if (payText) {
+        payText.textContent = `Sign-Up pay flag: ${isPaymentCompleted ? "Paid" : "Pending"}`;
+      }
+    }
+
+    // =========================================================
+    // 4-SECTION NAVIGATION
+    // =========================================================
+    function showSection(num) {
+      for (let i = 1; i <= 4; i++) {
+        const sec = document.getElementById(`section${i}`);
+        const btn = document.getElementById(`navBtn${i}`);
+        if (sec) {
+          if (i === num) sec.classList.remove("hidden");
+          else sec.classList.add("hidden");
+        }
+        if (btn) {
+          if (i === num) {
+            btn.className = "rounded-2xl bg-amber-500 text-slate-950 font-bold px-3 py-2.5 text-xs sm:text-sm transition";
+          } else {
+            btn.className = "rounded-2xl bg-slate-950 border border-slate-800 text-slate-300 hover:border-slate-700 font-semibold px-3 py-2.5 text-xs sm:text-sm transition";
+          }
+        }
+      }
+      if (num === 4) calcLotSize();
+    }
+
+    // =========================================================
+    // SECTION 1: PAIR & STRUCTURE CHART
+    // =========================================================
+    function handleMainPairChange() {
+      const pairSelect = document.getElementById("pairSelect");
+      let pairKey = pairSelect?.value || "XAUUSD";
+      const selectedOpt = pairSelect?.selectedOptions?.[0];
+      const reqPlan = selectedOpt?.getAttribute("data-min-plan");
+
+      if (reqPlan && !isPlanAllowed(reqPlan)) {
+        showToast(`${pairKey} requires ${SUBSCRIPTION_PLANS[reqPlan].label} plan. Switched back to XAU/USD.`);
+        pairSelect.value = "XAUUSD";
+        pairKey = "XAUUSD";
+      }
+
+      const lotPair = document.getElementById("lotPairSelect");
+      if (lotPair && lotPair.value !== pairKey) {
+        lotPair.value = pairKey;
+      }
+
+      const cfg = PAIR_CONFIG[pairKey] || PAIR_CONFIG.XAUUSD;
+      const slInput = document.getElementById("slPipsInput");
+      if (slInput) slInput.value = cfg.defaultSl;
+
+      updateChartPreview();
+      refreshOrderFlow();
+      calcLotSize();
+    }
+
+    function updateChartPreview() {
+      const pairKey = document.getElementById("pairSelect")?.value || "XAUUSD";
+      const tfSelect = document.getElementById("tfSelect");
+      let tf = tfSelect?.value || "M15";
+      const tfOpt = tfSelect?.selectedOptions?.[0];
+      const tfReqPlan = tfOpt?.getAttribute("data-min-plan");
+
+      if (tfReqPlan && !isPlanAllowed(tfReqPlan)) {
+        showToast(`${tf} timeframe requires ${SUBSCRIPTION_PLANS[tfReqPlan].label} plan. Switched to M15.`);
+        tfSelect.value = "M15";
+        tf = "M15";
+      }
+
+      const cfg = PAIR_CONFIG[pairKey] || PAIR_CONFIG.XAUUSD;
+      document.getElementById("livePriceVal").textContent = cfg.price.toFixed(cfg.decimals);
+      document.getElementById("sessionBiasVal").textContent = tf === "M5" ? "Intraday Momentum" : "Bullish BOS";
+      document.getElementById("liquidityPoolVal").textContent = cfg.liq.toFixed(cfg.decimals);
+      document.getElementById("atrVal").textContent = cfg.atr;
+
+      const svg = document.getElementById("liveChartSvg");
+      if (!svg) return;
+
+      const base = cfg.price;
+      const step = cfg.pipSize * 4;
+      let candles = [];
+      let cur = base - step * 6;
+      for (let i = 0; i < 24; i++) {
+        const delta = Math.sin(i * 0.55) * step * 1.4 + (i > 14 ? step * 0.55 : -step * 0.15);
+        const open = cur;
+        const close = cur + delta;
+        const high = Math.max(open, close) + step * 0.55;
+        const low = Math.min(open, close) - step * 0.55;
+        candles.push({ open, close, high, low });
+        cur = close;
+      }
+
+      const minVal = Math.min(...candles.map((c) => c.low));
+      const maxVal = Math.max(...candles.map((c) => c.high));
+      const span = Math.max(maxVal - minVal, 0.0001);
+      const mapY = (val) => 205 - ((val - minVal) / span) * 170;
+
+      let markup = `
+        <rect x="0" y="0" width="720" height="240" fill="#020617" />
+        <line x1="20" y1="55" x2="660" y2="55" stroke="#1e293b" stroke-dasharray="4,4" />
+        <line x1="20" y1="120" x2="660" y2="120" stroke="#1e293b" stroke-dasharray="4,4" />
+        <line x1="20" y1="185" x2="660" y2="185" stroke="#1e293b" stroke-dasharray="4,4" />
+        <text x="26" y="22" fill="#94a3b8" font-size="11" font-family="Inter, sans-serif">${cfg.name} • ${tf} Structure & Liquidity</text>
+      `;
+
+      candles.forEach((c, idx) => {
+        const x = 35 + idx * 26;
+        const isBull = c.close >= c.open;
+        const color = isBull ? "#10b981" : "#f43f5e";
+        const yHigh = mapY(c.high);
+        const yLow = mapY(c.low);
+        const yTop = mapY(Math.max(c.open, c.close));
+        const yBot = mapY(Math.min(c.open, c.close));
+        const bodyH = Math.max(yBot - yTop, 3);
+
+        markup += `<line x1="${x}" y1="${yHigh.toFixed(1)}" x2="${x}" y2="${yLow.toFixed(1)}" stroke="${color}" stroke-width="1.5" />`;
+        markup += `<rect x="${(x - 6).toFixed(1)}" y="${yTop.toFixed(1)}" width="12" height="${bodyH.toFixed(1)}" rx="2" fill="${color}" />`;
+      });
+
+      svg.innerHTML = markup;
+    }
+
+    // =========================================================
+    // SECTION 2: ORDER FLOW FOOTPRINT
+    // =========================================================
+    function refreshOrderFlow() {
+      const pairKey = document.getElementById("pairSelect")?.value || "XAUUSD";
+      const cfg = PAIR_CONFIG[pairKey] || PAIR_CONFIG.XAUUSD;
+      const seed = pairKey.split("").reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+
+      const cumDelta = 1100 + (seed % 1450);
+      const askPct = 58 + (seed % 19);
+
+      document.getElementById("cumDeltaVal").textContent = `+${cumDelta.toLocaleString()} Lots`;
+      document.getElementById("imbalanceVal").textContent = `${askPct}% Ask Lift`;
+      document.getElementById("ofVerdictVal").textContent = askPct >= 62 ? "Valid Buy Setup" : "Balanced / Wait";
+
+      const tbody = document.getElementById("footprintRows");
+      if (!tbody) return;
+
+      let rowsHtml = "";
+      for (let i = 3; i >= -2; i--) {
+        const lvlPrice = (cfg.price + i * cfg.pipSize * 5).toFixed(cfg.decimals);
+        const bidVol = 220 + ((seed * (i + 5)) % 410);
+        const askVol = 290 + ((seed * (i + 7)) % 520);
+        const delta = askVol - bidVol;
+        const isPos = delta >= 0;
+
+        rowsHtml += `
+          <tr>
+            <td class="px-4 py-2 text-white font-semibold">${lvlPrice}</td>
+            <td class="px-4 py-2 text-rose-300">${bidVol}</td>
+            <td class="px-4 py-2 text-emerald-300">${askVol}</td>
+            <td class="px-4 py-2 ${isPos ? "text-emerald-400" : "text-rose-400"} font-bold">${isPos ? "+" : ""}${delta}</td>
+            <td class="px-4 py-2">
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${isPos ? "bg-emerald-500/15 text-emerald-300" : "bg-rose-500/15 text-rose-300"}">
+                ${isPos ? "Ask Absorption" : "Bid Defense"}
+              </span>
+            </td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = rowsHtml;
+    }
+
+    // =========================================================
+    // SECTION 3: CAMERA, GALLERY, RELOAD & WHITE CANDLESTICK SCAN
+    // =========================================================
+    function reloadChartScanner() {
+      closeLiveCamera();
+      clearUploadedSource();
+      runChartScan(true);
+      showToast("Chart Scanner reloaded.");
+    }
+
+    function handleChartImageUpload(event) {
+      const file = event?.target?.files?.[0];
+      if (!file) return;
+      const isCameraInput = event.target.id === "fallbackCameraInput";
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        uploadedImageDataUrl = e.target.result;
+        uploadedImageSourceName = isCameraInput ? "Device Camera Capture" : `Gallery: ${file.name}`;
+        showUploadedPreview(uploadedImageDataUrl, uploadedImageSourceName);
+        runChartScan(false);
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function showUploadedPreview(dataUrl, label) {
+      const box = document.getElementById("uploadedSourceBox");
+      const lbl = document.getElementById("uploadedSourceLabel");
+      const img = document.getElementById("uploadedPreviewImg");
+      if (lbl) lbl.textContent = `Source: ${label}`;
+      if (img) img.src = dataUrl;
+      if (box) box.classList.remove("hidden");
+    }
+
+    function clearUploadedSource() {
+      uploadedImageDataUrl = null;
+      uploadedImageSourceName = "Live Structure";
+      const box = document.getElementById("uploadedSourceBox");
+      const img = document.getElementById("uploadedPreviewImg");
+      const gInput = document.getElementById("galleryFileInput");
+      const fInput = document.getElementById("fallbackCameraInput");
+      if (img) img.src = "";
+      if (box) box.classList.add("hidden");
+      if (gInput) gInput.value = "";
+      if (fInput) fInput.value = "";
+    }
+
+    async function openLiveCamera() {
+      const container = document.getElementById("cameraContainer");
+      const video = document.getElementById("cameraVideo");
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        document.getElementById("fallbackCameraInput")?.click();
+        return;
+      }
+      try {
+        closeLiveCamera();
+        cameraStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: cameraFacingMode },
+          audio: false
+        });
+        if (video) {
+          video.srcObject = cameraStream;
+          await video.play();
+        }
+        container?.classList.remove("hidden");
+      } catch (err) {
+        showToast("Live camera unavailable/blocked — opening device camera.");
+        document.getElementById("fallbackCameraInput")?.click();
+      }
+    }
+
+    function closeLiveCamera() {
+      if (cameraStream) {
+        cameraStream.getTracks().forEach((t) => t.stop());
+        cameraStream = null;
+      }
+      const video = document.getElementById("cameraVideo");
+      if (video) video.srcObject = null;
+      document.getElementById("cameraContainer")?.classList.add("hidden");
+    }
+
+    async function flipCameraFacing() {
+      cameraFacingMode = cameraFacingMode === "environment" ? "user" : "environment";
+      await openLiveCamera();
+    }
+
+    function captureCameraPhoto() {
+      const video = document.getElementById("cameraVideo");
+      if (!video || !video.videoWidth) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      uploadedImageDataUrl = canvas.toDataURL("image/jpeg", 0.9);
+      uploadedImageSourceName = "Live Camera Snapshot";
+      closeLiveCamera();
+      showUploadedPreview(uploadedImageDataUrl, uploadedImageSourceName);
+      runChartScan(false);
+    }
+
+    function runChartScan(isSilentInit = false) {
+      if (!isSilentInit) {
+        if (activeScanLimit !== null && scanCount >= activeScanLimit) {
+          showToast(`Free Plan limit reached (${activeScanLimit}/${activeScanLimit} scans). Switch to Monthly or Yearly plan.`);
+          return;
+        }
+        scanCount += 1;
+        updateScanBadgeDisplay();
+        syncAdminStatusReadouts();
+      }
+
+      const pairKey = document.getElementById("pairSelect")?.value || "XAUUSD";
+      const cfg = PAIR_CONFIG[pairKey] || PAIR_CONFIG.XAUUSD;
+      const mode = document.getElementById("scanModeSelect")?.value || "smc";
+
+      const isSellMode = mode === "breakout" && pairKey === "USDJPY";
+      const direction = isSellMode ? "SELL" : "BUY";
+      const slPips = cfg.defaultSl;
+      const tpPips = Math.round(slPips * 2.5);
+
+      const entry = cfg.price;
+      const sl = direction === "BUY" ? entry - slPips * cfg.pipSize : entry + slPips * cfg.pipSize;
+      const tp = direction === "BUY" ? entry + tpPips * cfg.pipSize : entry - tpPips * cfg.pipSize;
+
+      const reasonsMap = {
+        smc: "Sweep of sell-side liquidity + bullish Order Block reaction with FVG fill.",
+        orderflow: "Positive delta shift + buyers stepping in at VWAP demand zone.",
+        breakout: "Session range breakout & clean retest holding structural level.",
+        strict: "High-confluence zone aligned with session trend & liquidity pool."
+      };
+
+      const reasonText = reasonsMap[mode] || reasonsMap.smc;
+
+      lastScanSetup = {
+        pair: pairKey,
+        direction,
+        entry,
+        sl,
+        tp,
+        pips: slPips,
+        reason: reasonText
+      };
+
+      const banner = document.getElementById("scanVerdictBanner");
+      const tag = document.getElementById("scanStatusTag");
+      const summary = document.getElementById("scanSummaryText");
+
+      if (banner) {
+        banner.className = direction === "BUY"
+          ? "rounded-2xl border border-emerald-500/40 bg-emerald-500/10 p-3.5 flex flex-wrap items-center justify-between gap-2"
+          : "rounded-2xl border border-rose-500/40 bg-rose-500/10 p-3.5 flex flex-wrap items-center justify-between gap-2";
+      }
+      if (tag) {
+        tag.className = direction === "BUY"
+          ? "text-xs font-extrabold uppercase tracking-wider text-emerald-300"
+          : "text-xs font-extrabold uppercase tracking-wider text-rose-300";
+        tag.textContent = `${direction} SETUP • ${cfg.name} (${uploadedImageSourceName})`;
+      }
+      if (summary) {
+        summary.textContent = `Entry: ${entry.toFixed(cfg.decimals)} | SL: ${sl.toFixed(cfg.decimals)} (${slPips} pips) | TP: ${tp.toFixed(cfg.decimals)} (${tpPips} pips)`;
+      }
+
+      renderWhiteRealisticChart(cfg, direction, entry, sl, tp, reasonText);
+
+      if (!isSilentInit) {
+        showToast(`Scan complete for ${cfg.name} (${direction} setup).`);
+      }
+    }
+
+    function renderWhiteRealisticChart(cfg, direction, entry, sl, tp, reasonText) {
+      const container = document.getElementById("whiteChartContainer");
+      if (!container) return;
+
+      const allPrices = [entry, sl, tp];
+      let cur = direction === "BUY" ? sl * 0.9994 : tp * 0.9994;
+      const step = cfg.pipSize * 3.5;
+      const candles = [];
+
+      for (let i = 0; i < 22; i++) {
+        const wave = Math.sin(i * 0.65) * step * 1.2 + (direction === "BUY" ? step * 0.45 : -step * 0.45);
+        const open = cur;
+        const close = cur + wave;
+        const high = Math.max(open, close) + step * 0.5;
+        const low = Math.min(open, close) - step * 0.5;
+        candles.push({ open, close, high, low });
+        allPrices.push(high, low);
+        cur = close;
+      }
+
+      const minP = Math.min(...allPrices);
+      const maxP = Math.max(...allPrices);
+      const range = Math.max(maxP - minP, 0.0001);
+      const chartTop = 24;
+      const chartHeight = 205;
+      const mapY = (p) => chartTop + chartHeight - ((p - minP) / range) * chartHeight;
+
+      const yEntry = mapY(entry);
+      const ySl = mapY(sl);
+      const yTp = mapY(tp);
+
+      const tpZoneY = Math.min(yEntry, yTp);
+      const tpZoneH = Math.max(Math.abs(yTp - yEntry), 10);
+      const slZoneY = Math.min(yEntry, ySl);
+      const slZoneH = Math.max(Math.abs(ySl - yEntry), 10);
+
+      let svg = `
+        <svg viewBox="0 0 760 265" class="w-full h-auto block select-none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="760" height="265" fill="#ffffff" rx="10" />
+          <line x1="20" y1="45" x2="650" y2="45" stroke="#e2e8f0" stroke-width="1" />
+          <line x1="20" y1="95" x2="650" y2="95" stroke="#e2e8f0" stroke-width="1" />
+          <line x1="20" y1="145" x2="650" y2="145" stroke="#e2e8f0" stroke-width="1" />
+          <line x1="20" y1="195" x2="650" y2="195" stroke="#e2e8f0" stroke-width="1" />
+
+          <rect x="24" y="${tpZoneY.toFixed(1)}" width="620" height="${tpZoneH.toFixed(1)}" fill="#dcfce7" fill-opacity="0.75" />
+          <line x1="24" y1="${yTp.toFixed(1)}" x2="644" y2="${yTp.toFixed(1)}" stroke="#16a34a" stroke-width="1.5" stroke-dasharray="5,4" />
+          <text x="565" y="${(yTp - 4).toFixed(1)}" fill="#15803d" font-size="11" font-weight="700" font-family="Inter, sans-serif">TP ${tp.toFixed(cfg.decimals)}</text>
+
+          <rect x="24" y="${slZoneY.toFixed(1)}" width="620" height="${slZoneH.toFixed(1)}" fill="#fee2e2" fill-opacity="0.75" />
+          <line x1="24" y1="${ySl.toFixed(1)}" x2="644" y2="${ySl.toFixed(1)}" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,4" />
+          <text x="565" y="${(ySl + 13).toFixed(1)}" fill="#b91c1c" font-size="11" font-weight="700" font-family="Inter, sans-serif">SL ${sl.toFixed(cfg.decimals)}</text>
+
+          <line x1="24" y1="${yEntry.toFixed(1)}" x2="644" y2="${yEntry.toFixed(1)}" stroke="#1d4ed8" stroke-width="2" />
+          <text x="530" y="${(yEntry - 5).toFixed(1)}" fill="#1e40af" font-size="11" font-weight="800" font-family="Inter, sans-serif">ENTRY ${entry.toFixed(cfg.decimals)}</text>
+
+          <text x="24" y="17" fill="#0f172a" font-size="12" font-weight="800" font-family="Inter, sans-serif">${cfg.name} — ${direction} Trade Zone</text>
+      `;
+
+      candles.forEach((c, i) => {
+        const cx = 36 + i * 23;
+        const bull = c.close >= c.open;
+        const bodyColor = bull ? "#16a34a" : "#dc2626";
+        const yH = mapY(c.high);
+        const yL = mapY(c.low);
+        const yTop = mapY(Math.max(c.open, c.close));
+        const yBot = mapY(Math.min(c.open, c.close));
+        const h = Math.max(yBot - yTop, 3);
+
+        svg += `<line x1="${cx}" y1="${yH.toFixed(1)}" x2="${cx}" y2="${yL.toFixed(1)}" stroke="#334155" stroke-width="1.2" />`;
+        svg += `<rect x="${(cx - 5).toFixed(1)}" y="${yTop.toFixed(1)}" width="10" height="${h.toFixed(1)}" fill="${bodyColor}" rx="1.5" />`;
+      });
+
+      const safeReason = reasonText.length > 74 ? reasonText.slice(0, 71) + "..." : reasonText;
+      svg += `
+        <g transform="translate(24, 212)">
+          <rect x="0" y="0" width="490" height="42" rx="8" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1.2" />
+          <text x="10" y="15" fill="#0f172a" font-size="10.5" font-weight="800" font-family="Inter, sans-serif">Entry Wajah (Reason):</text>
+          <text x="10" y="31" fill="#334155" font-size="10.5" font-family="Inter, sans-serif">${safeReason}</text>
+        </g>
+      </svg>
+      `;
+
+      container.innerHTML = svg;
+    }
+
+    function applyScanToLotCalculator() {
+      syncFromLastScan();
+      showSection(4);
+    }
+
+    // =========================================================
+    // SECTION 4: SMART LOT CALCULATOR & RISK AUTO-SYNC
+    // =========================================================
+    function handleLotPairChange() {
+      const lotSelect = document.getElementById("lotPairSelect");
+      let lotKey = lotSelect?.value || "XAUUSD";
+      const selectedOpt = lotSelect?.selectedOptions?.[0];
+      const reqPlan = selectedOpt?.getAttribute("data-min-plan");
+
+      if (reqPlan && !isPlanAllowed(reqPlan)) {
+        showToast(`${lotKey} requires ${SUBSCRIPTION_PLANS[reqPlan].label} plan. Switched back to XAU/USD.`);
+        lotSelect.value = "XAUUSD";
+        lotKey = "XAUUSD";
+      }
+
+      const mainPair = document.getElementById("pairSelect");
+      if (mainPair && mainPair.value !== lotKey) {
+        mainPair.value = lotKey;
+      }
+
+      const cfg = PAIR_CONFIG[lotKey] || PAIR_CONFIG.XAUUSD;
+      const slInput = document.getElementById("slPipsInput");
+      if (slInput) slInput.value = cfg.defaultSl;
+
+      updateChartPreview();
+      calcLotSize();
+    }
+
+    function setRiskPreset(val) {
+      const num = Number(val);
+      const riskInput = document.getElementById("riskPct");
+      const riskSelect = document.getElementById("riskPresetSelect");
+      if (riskInput) riskInput.value = num;
+      if (riskSelect) {
+        const matched = Array.from(riskSelect.options).some((o) => Number(o.value) === num);
+        riskSelect.value = matched ? String(num) : "custom";
+      }
+      highlightRiskPresetButtons(num);
+      calcLotSize();
+    }
+
+    function handleRiskDropdownChange() {
+      const riskSelect = document.getElementById("riskPresetSelect");
+      const riskInput = document.getElementById("riskPct");
+      if (!riskSelect || !riskInput) return;
+      if (riskSelect.value !== "custom") {
+        const num = Number(riskSelect.value);
+        riskInput.value = num;
+        highlightRiskPresetButtons(num);
+        calcLotSize();
+      }
+    }
+
+    function handleRiskManualInput() {
+      const riskInput = document.getElementById("riskPct");
+      const riskSelect = document.getElementById("riskPresetSelect");
+      const val = parseFloat(riskInput?.value || "0");
+      if (riskSelect) {
+        const matched = Array.from(riskSelect.options).some((o) => o.value !== "custom" && Number(o.value) === val);
+        riskSelect.value = matched ? String(val) : "custom";
+      }
+      highlightRiskPresetButtons(val);
+      calcLotSize();
+    }
+
+    function highlightRiskPresetButtons(activeVal) {
+      document.querySelectorAll(".risk-preset-btn").forEach((btn) => {
+        const r = Number(btn.getAttribute("data-risk"));
+        if (r === activeVal) {
+          btn.className = "risk-preset-btn text-[10px] px-1.5 py-0.5 rounded bg-amber-500 text-slate-950 font-semibold";
+        } else {
+          btn.className = "risk-preset-btn text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 hover:bg-amber-500 hover:text-slate-950";
+        }
+      });
+    }
+
+    function toggleSlMode() {
+      const mode = document.getElementById("slModeSelect")?.value || "pips";
+      const pipsBox = document.getElementById("slByPipsBox");
+      const pricesBox = document.getElementById("slByPricesBox");
+      if (mode === "prices") {
+        pipsBox?.classList.add("hidden");
+        pricesBox?.classList.remove("hidden");
+        const pairKey = document.getElementById("lotPairSelect")?.value || "XAUUSD";
+        const cfg = PAIR_CONFIG[pairKey] || PAIR_CONFIG.XAUUSD;
+        const entryEl = document.getElementById("entryPriceInput");
+        const stopEl = document.getElementById("stopPriceInput");
+        if (entryEl && !entryEl.value) entryEl.value = cfg.price.toFixed(cfg.decimals);
+        if (stopEl && !stopEl.value) stopEl.value = (cfg.price - cfg.defaultSl * cfg.pipSize).toFixed(cfg.decimals);
+      } else {
+        pipsBox?.classList.remove("hidden");
+        pricesBox?.classList.add("hidden");
+      }
+      calcLotSize();
+    }
+
+    function syncFromLastScan() {
+      const pairKey = lastScanSetup.pair || "XAUUSD";
+      const lotSelect = document.getElementById("lotPairSelect");
+      if (lotSelect && !lotSelect.querySelector(`option[value="${pairKey}"]`)?.disabled) {
+        lotSelect.value = pairKey;
+      }
+      const cfg = PAIR_CONFIG[lotSelect?.value || "XAUUSD"] || PAIR_CONFIG.XAUUSD;
+      const mode = document.getElementById("slModeSelect")?.value || "pips";
+      if (mode === "prices") {
+        const entryEl = document.getElementById("entryPriceInput");
+        const stopEl = document.getElementById("stopPriceInput");
+        if (entryEl) entryEl.value = lastScanSetup.entry.toFixed(cfg.decimals);
+        if (stopEl) stopEl.value = lastScanSetup.sl.toFixed(cfg.decimals);
+      } else {
+        const slInput = document.getElementById("slPipsInput");
+        if (slInput) slInput.value = lastScanSetup.pips;
+      }
+      calcLotSize();
+      showToast("Synced Entry/SL from latest Chart Scan.");
+    }
+
+    function calcLotSize() {
+      const pairKey = document.getElementById("lotPairSelect")?.value || "XAUUSD";
+      const cfg = PAIR_CONFIG[pairKey] || PAIR_CONFIG.XAUUSD;
+      const balance = Math.max(0, parseFloat(document.getElementById("accountBalance")?.value || "10000"));
+      const riskPct = Math.max(0, parseFloat(document.getElementById("riskPct")?.value || "1"));
+      const mode = document.getElementById("slModeSelect")?.value || "pips";
+
+      let slPips = 0;
+      if (mode === "prices") {
+        const entryP = parseFloat(document.getElementById("entryPriceInput")?.value || "0");
+        const stopP = parseFloat(document.getElementById("stopPriceInput")?.value || "0");
+        const diff = Math.abs(entryP - stopP);
+        slPips = cfg.pipSize > 0 ? diff / cfg.pipSize : 0;
+      } else {
+        slPips = Math.max(0.1, parseFloat(document.getElementById("slPipsInput")?.value || String(cfg.defaultSl)));
+      }
+
+      const dollarRisk = balance * (riskPct / 100);
+      const denominator = Math.max(slPips * cfg.pipValuePerLot, 0.0001);
+      const rawLot = dollarRisk / denominator;
+      const stdLot = Math.max(0.01, Math.min(200, Math.round(rawLot * 100) / 100));
+      const miniLot = (stdLot * 10).toFixed(2);
+      const microLot = (stdLot * 100).toFixed(1);
+      const reward = dollarRisk * 2.5;
+
+      document.getElementById("pipValueHint").textContent = `1 Std Lot = $${cfg.pipValuePerLot.toFixed(2)} / pip`;
+      document.getElementById("stdLotResult").textContent = stdLot.toFixed(2);
+      document.getElementById("miniMicroHint").textContent = `${miniLot} Mini • ${microLot} Micro`;
+      document.getElementById("dollarRiskResult").textContent = `$${dollarRisk.toFixed(2)}`;
+      document.getElementById("effectiveSlDisplay").textContent = `SL: ${slPips.toFixed(1)} Pips`;
+      document.getElementById("targetProfitResult").textContent = `+$${reward.toFixed(2)}`;
+    }
+
+    function logCalculatedTrade() {
+      const pairKey = document.getElementById("lotPairSelect")?.value || "XAUUSD";
+      const cfg = PAIR_CONFIG[pairKey] || PAIR_CONFIG.XAUUSD;
+      const lot = document.getElementById("stdLotResult")?.textContent || "0.29";
+      const risk = document.getElementById("dollarRiskResult")?.textContent || "$100.00";
+      const tp = document.getElementById("targetProfitResult")?.textContent || "+$250.00";
+      const slTxt = document.getElementById("effectiveSlDisplay")?.textContent || "SL: 35.0 Pips";
+
+      tradeLogs.unshift({
+        time: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        pair: cfg.name,
+        lot,
+        risk,
+        tp,
+        slTxt
+      });
+
+      renderTradeLogs();
+      showToast(`Logged ${cfg.name} plan (${lot} lots).`);
+    }
+
+    function renderTradeLogs() {
+      const listEl = document.getElementById("tradeLogList");
+      if (!listEl) return;
+      if (!tradeLogs.length) {
+        listEl.innerHTML = `<p class="text-slate-500 text-xs">No logged trades yet. Click "+ Log Trade Plan" to save your setup.</p>`;
+        return;
+      }
+      listEl.innerHTML = tradeLogs
+        .map(
+          (item) => `
+          <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-800 bg-slate-900/80 px-3 py-2 font-mono text-xs">
+            <span class="text-slate-400">[${item.time}]</span>
+            <span class="font-bold text-amber-300">${item.pair}</span>
+            <span class="text-white">Lot: <strong>${item.lot}</strong></span>
+            <span class="text-slate-300">${item.slTxt}</span>
+            <span class="text-rose-400">Risk: ${item.risk}</span>
+            <span class="text-emerald-400">TP: ${item.tp}</span>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function clearTradeLogs() {
+      tradeLogs = [];
+      renderTradeLogs();
+      showToast("Trade log cleared.");
+    }
+
+    // =========================================================
+    // INITIALIZATION
+    // =========================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      switchAuthMode("login");
+      selectSubscriptionPlan("monthly");
+      updateCountryPaymentMethods();
+      updateChartPreview();
+      refreshOrderFlow();
+      runChartScan(true);
+      calcLotSize();
+    });
+  </script>
+</body>
+</html>
